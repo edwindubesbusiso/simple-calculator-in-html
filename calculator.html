@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculator</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #1a1a18;
+    font-family: 'Share Tech Mono', monospace;
+  }
+
+  .calc-shell {
+    background: #2a2924;
+    border-radius: 18px;
+    padding: 28px 24px 32px;
+    width: 320px;
+    box-shadow: 0 32px 80px rgba(0,0,0,0.7), inset 0 1px 0 rgba(255,255,255,0.06);
+    border: 1px solid #3a3830;
+  }
+
+  .brand {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 11px;
+    letter-spacing: 4px;
+    color: #6b6550;
+    text-align: right;
+    margin-bottom: 16px;
+  }
+
+  .display-wrap {
+    background: #0f1a0e;
+    border-radius: 10px;
+    padding: 16px 20px 14px;
+    margin-bottom: 24px;
+    border: 1px solid #1a2e19;
+    min-height: 100px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: flex-end;
+    position: relative;
+  }
+
+  .display-wrap::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 10px;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 3px,
+      rgba(0,0,0,0.08) 3px,
+      rgba(0,0,0,0.08) 4px
+    );
+    pointer-events: none;
+  }
+
+  .expression {
+    font-size: 13px;
+    color: #3a5e38;
+    min-height: 20px;
+    word-break: break-all;
+    text-align: right;
+  }
+
+  .result {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 42px;
+    color: #7ecf6e;
+    letter-spacing: -1px;
+    line-height: 1.1;
+    word-break: break-all;
+    text-align: right;
+    text-shadow: 0 0 20px rgba(126,207,110,0.3);
+    transition: font-size 0.1s;
+  }
+
+  .result.small { font-size: 28px; }
+  .result.tiny  { font-size: 20px; }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+
+  button {
+    border: none;
+    border-radius: 10px;
+    height: 62px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 18px;
+    cursor: pointer;
+    transition: transform 0.07s, filter 0.07s;
+    user-select: none;
+    position: relative;
+    top: 0;
+  }
+
+  button:active {
+    transform: translateY(2px);
+    filter: brightness(0.85);
+  }
+
+  .btn-num {
+    background: #3a3830;
+    color: #d4c99a;
+    border-bottom: 3px solid #25241e;
+  }
+
+  .btn-num:hover { background: #44423a; }
+
+  .btn-op {
+    background: #4a3e1a;
+    color: #f0b840;
+    border-bottom: 3px solid #2e2610;
+    font-size: 20px;
+  }
+
+  .btn-op:hover { background: #574a20; }
+
+  .btn-fn {
+    background: #2e2e2a;
+    color: #7a7460;
+    border-bottom: 3px solid #1c1c18;
+    font-size: 14px;
+    letter-spacing: 1px;
+  }
+
+  .btn-fn:hover { background: #363630; }
+
+  .btn-eq {
+    background: #3d6b2e;
+    color: #c6f0b8;
+    border-bottom: 3px solid #22400f;
+    font-size: 22px;
+    grid-column: span 2;
+  }
+
+  .btn-eq:hover { background: #477e35; }
+
+  .btn-zero { grid-column: span 2; }
+</style>
+</head>
+<body>
+<div class="calc-shell">
+  <div class="brand">CALCUMATIC · MK4</div>
+  <div class="display-wrap">
+    <div class="expression" id="expr"></div>
+    <div class="result" id="result">0</div>
+  </div>
+  <div class="grid">
+    <button class="btn-fn" onclick="clearAll()">AC</button>
+    <button class="btn-fn" onclick="toggleSign()">+/−</button>
+    <button class="btn-fn" onclick="percent()">%</button>
+    <button class="btn-op" onclick="inputOp('÷')">÷</button>
+
+    <button class="btn-num" onclick="inputNum('7')">7</button>
+    <button class="btn-num" onclick="inputNum('8')">8</button>
+    <button class="btn-num" onclick="inputNum('9')">9</button>
+    <button class="btn-op" onclick="inputOp('×')">×</button>
+
+    <button class="btn-num" onclick="inputNum('4')">4</button>
+    <button class="btn-num" onclick="inputNum('5')">5</button>
+    <button class="btn-num" onclick="inputNum('6')">6</button>
+    <button class="btn-op" onclick="inputOp('−')">−</button>
+
+    <button class="btn-num" onclick="inputNum('1')">1</button>
+    <button class="btn-num" onclick="inputNum('2')">2</button>
+    <button class="btn-num" onclick="inputNum('3')">3</button>
+    <button class="btn-op" onclick="inputOp('+')">+</button>
+
+    <button class="btn-num btn-zero" onclick="inputNum('0')">0</button>
+    <button class="btn-num" onclick="inputDot()">.</button>
+    <button class="btn-eq" onclick="calculate()">=</button>
+  </div>
+</div>
+
+<script>
+  let current = '0';
+  let stored = null;
+  let operator = null;
+  let justCalc = false;
+
+  const display = document.getElementById('result');
+  const expr    = document.getElementById('expr');
+
+  function updateDisplay() {
+    display.textContent = current;
+    const len = current.length;
+    display.className = 'result' + (len > 12 ? ' tiny' : len > 9 ? ' small' : '');
+  }
+
+  function inputNum(n) {
+    if (justCalc) { current = n; justCalc = false; }
+    else if (current === '0') current = n;
+    else if (current.length < 15) current += n;
+    updateDisplay();
+  }
+
+  function inputDot() {
+    if (justCalc) { current = '0.'; justCalc = false; }
+    else if (!current.includes('.')) current += '.';
+    updateDisplay();
+  }
+
+  function inputOp(op) {
+    justCalc = false;
+    if (stored !== null && operator && !justCalc) compute();
+    stored = parseFloat(current);
+    operator = op;
+    expr.textContent = current + ' ' + op;
+    justCalc = true;
+  }
+
+  function compute() {
+    if (stored === null || operator === null) return;
+    const b = parseFloat(current);
+    let res;
+    if (operator === '+') res = stored + b;
+    else if (operator === '−') res = stored - b;
+    else if (operator === '×') res = stored * b;
+    else if (operator === '÷') res = b === 0 ? 'Error' : stored / b;
+    current = res === 'Error' ? 'Error' : parseFloat(res.toPrecision(12)).toString();
+    stored = null; operator = null;
+    updateDisplay();
+  }
+
+  function calculate() {
+    expr.textContent = '';
+    compute();
+    justCalc = true;
+  }
+
+  function clearAll() {
+    current = '0'; stored = null; operator = null; justCalc = false;
+    expr.textContent = '';
+    updateDisplay();
+  }
+
+  function toggleSign() {
+    if (current === '0' || current === 'Error') return;
+    current = current.startsWith('-') ? current.slice(1) : '-' + current;
+    updateDisplay();
+  }
+
+  function percent() {
+    const v = parseFloat(current);
+    current = (stored !== null ? stored * v / 100 : v / 100).toString();
+    updateDisplay();
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.key >= '0' && e.key <= '9') inputNum(e.key);
+    else if (e.key === '.') inputDot();
+    else if (e.key === '+') inputOp('+');
+    else if (e.key === '-') inputOp('−');
+    else if (e.key === '*') inputOp('×');
+    else if (e.key === '/') { e.preventDefault(); inputOp('÷'); }
+    else if (e.key === 'Enter' || e.key === '=') calculate();
+    else if (e.key === 'Backspace') {
+      if (current.length > 1) current = current.slice(0, -1);
+      else current = '0';
+      updateDisplay();
+    }
+    else if (e.key === 'Escape') clearAll();
+    else if (e.key === '%') percent();
+  });
+</script>
+</body>
+</html>
